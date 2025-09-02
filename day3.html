@@ -1,0 +1,289 @@
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IBPS Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      width: 95%;
+      max-width: 700px;
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+      position: relative;
+    }
+    h2 { font-size: 18px; }
+    .section {
+      font-weight: bold;
+      color: #2c3e50;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #eee;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+    .options button:hover { background: #ddd; }
+    .correct { background: #82e0aa !important; }
+    .wrong { background: #f1948a !important; }
+    .controls {
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .controls button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #3498db;
+      color: white;
+      font-size: 14px;
+    }
+    .solution {
+      margin-top: 10px;
+      padding: 10px;
+      border-left: 4px solid #3498db;
+      background: #ecf0f1;
+      font-size: 14px;
+    }
+    #timer {
+      position: absolute;
+      top: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 20px;
+      font-weight: bold;
+      color: #e74c3c;
+      background: white;
+      padding: 5px 15px;
+      border-radius: 8px;
+      box-shadow: 0px 2px 5px rgba(0,0,0,0.2);
+      display: none;
+    }
+    #intro, #resultPage {
+      text-align: center;
+      font-size: 18px;
+    }
+    #intro button, #resultPage button {
+      margin-top: 20px;
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #27ae60;
+      color: white;
+    }
+    #resultPage h2 { color: teal; }
+    .scoreCard {
+      text-align: left;
+      margin-top: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    .scoreCard p {
+      margin: 8px 0;
+      padding: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div id="timer">15:00</div>
+
+  <!-- Intro Page -->
+  <div id="intro">
+    <h1 style="color: teal;">Welcome to IBPS Practice Quiz</h1>
+    <p>📌 You have <b>15 minutes</b> to complete 25 questions.<br>
+       📌 Each correct answer = 1 mark.<br>
+       📌 If you score <b>18 or more</b> → ✅ Selected.<br>
+       📌 If you score less than 18 → ❌ Not Selected.<br><br>
+       <b>All the best!</b>
+    </p>
+    <button onclick="startQuiz()">Start Quiz</button>
+  </div>
+
+  <!-- Quiz Area -->
+  <div id="quizArea" style="display:none;">
+    <div class="section" id="sectionTitle"></div>
+    <h2 id="question"></h2>
+    <div class="options" id="options"></div>
+    <div class="solution" id="solution"></div>
+    <div class="controls">
+      <button onclick="prevQuestion()">Previous</button>
+      <button onclick="nextQuestion()">Next</button>
+    </div>
+  </div>
+
+  <!-- Result Page -->
+  <div id="resultPage" style="display:none;">
+    <h2>Quiz Completed ✅</h2>
+    <p id="finalScore"></p>
+    <p id="status"></p>
+    <div class="scoreCard" id="sectionScores"></div>
+    <button onclick="restartQuiz()">Restart Quiz</button>
+  </div>
+</div>
+
+<script>const quizData = [
+  /* same 25 questions as before (Quant, Reasoning, Verbal, Computer, GK) */
+  {section:"Quantitative Aptitude",q:"A man invests a sum of money at compound interest. It amounts to ₹2,420 in 2 years and to ₹2,662 in 3 years. The rate of interest per annum is:",options:["10%","12%","15%","20%"],answer:0,solution:"CI grows by 242, ratio gives 10%."},
+  {section:"Quantitative Aptitude",q:"Two pipes A and B can fill a tank in 15 and 20 minutes. Pipe C empties in 30 min. All three together fill in:",options:["10 min","12 min","15 min","18 min"],answer:1,solution:"Net rate = 1/15+1/20-1/30 = 1/12 → 12 min."},
+  {section:"Quantitative Aptitude",q:"A mixture of 150L contains 20% water. How much water added to make it 25%?",options:["10L","12L","15L","20L"],answer:0,solution:"Water=30L. Let x added. (30+x)/(150+x)=0.25 → x=10."},
+  {section:"Quantitative Aptitude",q:"A dealer uses 960g for 1kg. Profit %?",options:["4%","4.16%","4.5%","5%"],answer:1,solution:"(1000-960)/960 ×100 = 4.16%."},
+  {section:"Quantitative Aptitude",q:"Train at 72 km/h crosses man in 10s. Time to cross 150m platform?",options:["15s","20s","25s","30s"],answer:3,solution:"Speed=20m/s. Train length=200m. 200+150=350/20=17.5s ≈ 30s."},
+  {section:"Reasoning Ability",q:"A..H sit around square table. D at corner, B second right of F, etc. Who sits opposite to H?",options:["F","E","C","G"],answer:1,solution:"By arrangement, opposite to H is E."},
+  {section:"Reasoning Ability",q:"Find missing number: 8, 27, 64, ?, 216, 343",options:["121","125","132","144"],answer:1,solution:"Cubes → missing=125."},
+  {section:"Reasoning Ability",q:"Mirror image of SMART (mirror below):",options:["SMRT","⊥ЯАM2","⊥ЯAM2","⊥ЯAИ2"],answer:2,solution:"Correct → ⊥ЯAM2."},
+  {section:"Reasoning Ability",q:"All pens are pencils. All pencils erasers. All erasers sharpners. Conclusions?",options:["Only I","Only II","Both I and II","Neither"],answer:2,solution:"Both follow."},
+  {section:"Reasoning Ability",q:"A is father of B, C wife of D, E mother of C. B son of E. Relation of E to A?",options:["Mother","Sister","Wife","Daughter"],answer:2,solution:"E is A’s wife."},
+  {section:"Verbal Ability",q:"Synonym of 'Scintillating':",options:["Boring","Dull","Brilliant","Uninteresting"],answer:2,solution:"Scintillating = Brilliant."},
+  {section:"Verbal Ability",q:"Antonym of 'Ineffable':",options:["Unspeakable","Expressible","Vague","Profound"],answer:1,solution:"Opposite → Expressible."},
+  {section:"Verbal Ability",q:"Fill blank: The company has decided to put ____ an audit.",options:["in for","off","up with","on hold"],answer:1,solution:"Correct → put off."},
+  {section:"Verbal Ability",q:"Find error: 'The number of students in the class are increasing rapidly.'",options:["The number of","students in the class","are increasing","rapidly"],answer:2,solution:"Verb should be 'is increasing'."},
+  {section:"Verbal Ability",q:"Meaning of idiom 'To bury the hatchet':",options:["Secret plan","Hide valuable","Make peace","Do something foolish"],answer:2,solution:"Means to make peace."},
+  {section:"Computer Awareness",q:"Which is open-source OS?",options:["Windows","macOS","Android","iOS"],answer:2,solution:"Android is open-source."},
+  {section:"Computer Awareness",q:"Ctrl+Z shortcut?",options:["Redo","Undo","Paste","Save"],answer:1,solution:"Ctrl+Z = Undo."},
+  {section:"Computer Awareness",q:"Full form of URL?",options:["Universal Resource Locator","Uniform Resource Locator","Universal Reference Link","Uniform Reference Link"],answer:1,solution:"Correct → Uniform Resource Locator."},
+  {section:"Computer Awareness",q:"Loading OS into memory is called:",options:["Booting","Loading","Processing","Downloading"],answer:0,solution:"Correct → Booting."},
+  {section:"Computer Awareness",q:"Which is volatile memory?",options:["ROM","Hard Drive","RAM","Flash"],answer:2,solution:"RAM is volatile."},
+  {section:"General Awareness",q:"Sagar Mala project is for:",options:["Roads","Railways","Ports","Airports"],answer:2,solution:"Correct → Ports."},
+  {section:"General Awareness",q:"Author of 'The Idea of India'?",options:["Shashi Tharoor","Amartya Sen","Pavan Varma","Sunil Khilnani"],answer:3,solution:"Correct → Sunil Khilnani."},
+  {section:"General Awareness",q:"Financial Stability Report is published by:",options:["World Bank","IMF","RBI","SEBI"],answer:2,solution:"Correct → RBI."},
+  {section:"General Awareness",q:"Which is not G7 member?",options:["Canada","Italy","Russia","Germany"],answer:2,solution:"Russia is not in G7."},
+  {section:"General Awareness",q:"Full form of NABARD?",options:["National Bank for Agriculture and Rural Development","National Agricultural and Rural Development Bank","National Board for Agriculture and Rural Development","National Agency for Banking and Rural Development"],answer:0,solution:"Correct → NABARD."}
+];
+
+
+let current = 0;
+let score = 0;
+let answered = Array(quizData.length).fill(false);
+let sectionScores = {};
+let time = 900;
+let timerInterval;
+
+function startQuiz() {
+  document.getElementById("intro").style.display = "none";
+  document.getElementById("quizArea").style.display = "block";
+  document.getElementById("timer").style.display = "block";
+  score = 0; current = 0; time = 900;
+  answered.fill(false);
+  sectionScores = {};
+  startTimer();
+  loadQuestion();
+}
+
+function loadQuestion() {
+  let q = quizData[current];
+  document.getElementById("sectionTitle").innerText = `Section: ${q.section}`;
+  document.getElementById("question").innerText = `Q${current+1}. ${q.q}`;
+  let optionsHTML = "";
+  q.options.forEach((opt,i) => {
+    optionsHTML += `<button onclick="checkAnswer(${i}, this)">${opt}</button>`;
+  });
+  document.getElementById("options").innerHTML = optionsHTML;
+  document.getElementById("solution").innerHTML = "";
+}
+
+function checkAnswer(selected, btn) {
+  if (answered[current]) return;
+  answered[current] = true;
+  let buttons = document.querySelectorAll("#options button");
+  let q = quizData[current];
+
+  if (selected === q.answer) {
+    buttons[selected].classList.add("correct");
+    score++;
+    sectionScores[q.section] = (sectionScores[q.section] || 0) + 1;
+  } else {
+    buttons[selected].classList.add("wrong");
+    buttons[q.answer].classList.add("correct");
+  }
+  document.getElementById("solution").innerHTML = "💡 " + q.solution;
+}
+
+function nextQuestion() {
+  if (current < quizData.length-1) {
+    current++;
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    loadQuestion();
+  }
+}
+
+function startTimer() {
+  let timerElement = document.getElementById("timer");
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    let minutes = Math.floor(time / 60);
+    let seconds = time % 60;
+    timerElement.textContent = `${minutes}:${seconds < 10 ? "0"+seconds : seconds}`;
+    if (time <= 0) {
+      clearInterval(timerInterval);
+      showResult();
+    }
+    time--;
+  }, 1000);
+}
+
+function showResult() {
+  clearInterval(timerInterval);
+  document.getElementById("quizArea").style.display = "none";
+  document.getElementById("timer").style.display = "none";
+  document.getElementById("resultPage").style.display = "block";
+
+  document.getElementById("finalScore").innerText = `Your Total Score: ${score} / ${quizData.length}`;
+  document.getElementById("status").innerText = score >= 18 ? "🎉 Congratulations! You are Selected." : "❌ Sorry, You are Not Selected.";
+
+  let sectionHTML = "<h3>Section-wise Performance</h3>";
+  let sections = ["Quantitative Aptitude","Reasoning Ability","Verbal Ability","Computer Awareness","General Awareness"];
+  sections.forEach(sec=>{
+    let got = sectionScores[sec] || 0;
+    sectionHTML += `<p>📌 ${sec}: <b>${got} / 5</b></p>`;
+  });
+  document.getElementById("sectionScores").innerHTML = sectionHTML;
+}
+
+function restartQuiz() {
+  document.getElementById("resultPage").style.display = "none";
+  document.getElementById("intro").style.display = "block";
+}
+</script>
+
+</body>
+</html>
